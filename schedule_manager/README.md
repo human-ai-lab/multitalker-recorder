@@ -6,7 +6,7 @@ The app proposes recording schedules from the research team's free time, and an 
 
 On the 「録音計画」 (Recording plan) screen (`/admin/plan`), the admin saves the target period and registers four speakers per team under team management. The admin then creates each team's sessions and registers a topic and description from each row of the recording plan. **No schedule proposals are shown until the target period is set.**
 
-[Workflow and team composition](docs/workflow.md) · [Topic sheet](docs/topics.md) · [Design for 24-hour operation](docs/deployment.md)
+[Workflow and team composition](docs/workflow.md) · [Processing flows](docs/flows.md) · [Topic sheet](docs/topics.md) · [Design for 24-hour operation](docs/deployment.md)
 
 ## Running 24/7 on free tiers
 
