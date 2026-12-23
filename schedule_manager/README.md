@@ -135,6 +135,16 @@ The admin records each session's result as 「完了」 (Completed) or 「再収
 
 The admin dashboard shows overall progress, total recording time, confirmed-but-not-recorded count, Unscheduled count, awaiting-re-recording count, recording time per speaker, progress per team, upcoming recordings, people without availability, and schedule proposals awaiting approval. Awaiting re-recording is a subset of Unscheduled.
 
+## Annotation assignments
+
+On the 「アノテーション」 (Annotation) screen (`/admin/assignments`), admins assign a first (PRIMARY) and a second (SECOND) annotator to sessions whose recording is completed. Only users whose role is annotator or admin can be assigned.
+
+- Speakers of a session cannot be assigned to that session.
+- Each role has one person only. The second annotator must differ from the first.
+- A cancelled assignment remains as CANCELLED, and another person can then be assigned to that role.
+
+The annotation tool reads assignments and sends progress through the `/api/annotator/` API ([API specification](../docs/api/openapi.yaml)). Progress is counts and working time only; transcript text is never received. The API is protected by a dedicated token, ANNOTATOR_API_TOKEN, which is not shared with the recording server's token.
+
 ## Notifications and operating environment
 
 In the initial release, users check the latest schedule in the app. Email delivery, ICS attachments, and scheduled reminders are not required. Automatic Slack notifications are a future consideration.
