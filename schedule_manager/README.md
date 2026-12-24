@@ -58,13 +58,13 @@ The admin sets the project's start and end dates and registers speakers and fixe
 
 ## Users and authentication
 
-- There are three kinds of users: 「参加者」 (participant), 「アノテーター」 (annotator) and 「管理者」 (admin). In this app an annotator has the same permissions as a participant, and can additionally sign in to the annotation tool (human-ai-lab/multitalker-annotator).
-- Users log in with a Google account (Gmail) via Auth.js / Google OAuth.
-- Anyone with the URL can log in with a Google account and is automatically registered as a participant on first login.
-- Admins can add members to teams in advance by entering their Gmail address, even before the member's first login. The account is linked automatically when that person logs in with Google.
-- Initial admins are specified via an environment variable. Existing admins can change other users' roles (participant, annotator, admin) from the admin screens.
+- There are four roles: 「承認待ち」 (`PENDING`), 「参加者」 (`PARTICIPANT`), 「アノテーター」 (`ANNOTATOR`), and 「管理者」 (`ADMIN`). In this app, an annotator has the same permissions as a participant and can additionally sign in to the annotation tool (`human-ai-lab/multitalker-annotator`).
+- Users sign in with a Google account (Gmail) via Auth.js / Google OAuth.
+- Unknown Google accounts may sign in, but they are created as `PENDING` and redirected to `/pending`. Until an admin approves them, they cannot access Recordings, participant names, teams, topics, `/annotator/launch`, or protected APIs.
+- Admins can pre-register users (email, optional name, and role) from `/admin` independently of the 7-speaker team limit, or add members to teams in advance. Emails are normalized to lowercase so Google accounts link automatically on first sign-in regardless of email casing.
+- Initial admins are configured via `ADMIN_EMAILS`. Existing admins can approve `PENDING` users or change roles between `PENDING`, `PARTICIPANT`, `ANNOTATOR`, and `ADMIN` from `/admin`.
 - Admins can also join Recordings as participants and register their availability.
-- Because the app is meant for use within the research team, participants (non-admins) can also view all Recordings, other participants' names, and candidate times. However, only admins can create, edit, confirm, change, cancel, or call off a Recording, grant admin rights, or use the admin screens.
+- Because the app is intended for use within the research team, approved participants and annotators (non-admins) can view all Recordings, other participants' names, and candidate times. Only admins can create, edit, confirm, change, cancel, or call off a Recording, grant or revoke access, or use the admin screens.
 
 Admin-only operations and data access are also checked on the server side. An admin who joins a session as a speaker cannot also be its attending admin.
 

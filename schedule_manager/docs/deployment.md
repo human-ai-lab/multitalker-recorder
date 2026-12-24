@@ -28,9 +28,16 @@ The admin's recording plan screen recalculates every 30 seconds while it is disp
 
 ## Deciding who can access the app
 
-Under the current requirements, anyone who successfully logs in with Google is registered as a participant and can view all Recordings and other participants' names. **Sharing the URL only within the team does not restrict viewers to the team.** `ADMIN_EMAILS` designates admins; it is not an allowlist for participants.
+New Google accounts that are neither listed in `ADMIN_EMAILS` nor pre-registered by an admin are created with the `PENDING` role. Pending users are redirected to `/pending` and blocked from viewing Recordings, participant names, teams, topics, `/annotator/launch`, and protected APIs until an admin approves them from `/admin`.
 
-Before entering real data, the research team must decide whether this access scope is acceptable. To restrict access to members, update the requirements in the README and implement controls such as invitations and access revocation before publishing.
+Admins can pre-register users (email, optional name, and initial role) from `/admin` independently of the 7-speaker team limit. Once approved as `PARTICIPANT` or `ANNOTATOR`, users can view all Recordings and other participants' names (and `ANNOTATOR` can also sign in to the annotation tool). `ADMIN_EMAILS` designates initial admins (and cannot be demoted from the UI).
+
+### Safe rollout order for the `PENDING` migrations
+
+Flipping `"User"."role"`'s database default to `'PENDING'` before a `PENDING`-aware build serves all traffic can cause older instances to either fail to decode `PENDING` or treat unknown roles as `PARTICIPANT`. Roll out in two stages:
+
+1. Apply `20261223000000_add_pending_role` (adds `'PENDING'` to the `UserRole` enum without changing the default) and deploy the `PENDING`-aware application build to all instances. The application adapter explicitly sets `role: PENDING` (or `ADMIN` for `ADMIN_EMAILS`) on new sign-ups, so unknown accounts are gated immediately.
+2. After no older instances remain, apply `20261223000001_default_role_pending` (sets the column default to `'PENDING'`) and `20261224000000_unique_user_email_lower` (enforces case-insensitive email uniqueness). `/api/health` returns HTTP `503` until both the `'PENDING'` enum value and the `'PENDING'` column default are present.
 
 <details>
 <summary>1. Prepare the production database and environment variables</summary>
